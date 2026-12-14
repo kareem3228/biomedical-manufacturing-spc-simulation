@@ -1,0 +1,295 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{balance}
+\title{Comparative Evaluation of CUSUM, EWMA, and Shewhart Control Charts for Early Detection of Small Process Shifts in Biomedical Device Manufacturing}
+\author{\IEEEauthorblockN{Mohamed Ahmed El-Tantawy, Kareem Magdy Sabry Mohamed\\
+Ahmed Ramzy El-Shazly, Ahmed Mohamed Abdel-Latif\\
+Youssef Hazem Mohamed Abdel-Wahab}
+\IEEEauthorblockA{Faculty of Artificial Intelligence, Kafrelsheikh University, Egypt\\
+Biomedical Industrial Systems Course}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Statistical process control (SPC) is used to distinguish routine manufacturing variation from changes that may compromise product consistency. This study compares Shewhart, cumulative-sum (CUSUM), and exponentially weighted moving-average (EWMA) charts for detecting shifts in a simulated biomedical manufacturing measurement process. Standardized individual observations were generated from independent normal distributions, with a persistent mean shift introduced at the start of each out-of-control run. The charts were calibrated to a common in-control average run length (ARL$_0$) of approximately 370 observations. The Shewhart limits were $\pm3$ standard deviations; two-sided CUSUM used $k=0.50$ and $h=4.7783$; EWMA used $\lambda=0.10$ and $L=2.7121$. Across 100,000 replications per condition, EWMA produced the shortest ARL for shifts from $0.25\sigma$ through $3\sigma$. At a $0.5\sigma$ shift, mean ARLs were 154.50, 35.29, and 25.67 observations for Shewhart, CUSUM, and EWMA, respectively. The CUSUM implementation was checked against published independent-normal ARLs, with differences below 1.1\%. These findings apply to the stated simulation assumptions and do not establish factory performance.
+\end{abstract}
+\begin{IEEEkeywords}
+Biomedical manufacturing, statistical process control, Shewhart chart, CUSUM, EWMA, Monte Carlo simulation, average run length.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Medical-device manufacturing requires controlled processes and documented evidence that products consistently meet defined requirements. Dimensional characteristics of components such as syringe barrels are measurable quality variables for which process drift may affect assembly or functional performance. Statistical process control (SPC) uses sequential measurements to distinguish common-cause variation from evidence of a process change \cite{shewhart,nist}.
+
+The Shewhart individuals chart compares each observation with fixed control limits. Its memoryless design can be less responsive to small persistent shifts. CUSUM accumulates deviations from a target, whereas EWMA gives exponentially decreasing weights to past observations. Both retain information across time and can improve detection of modest changes \cite{page,roberts,lucas,vargas}. Their performance depends on chart parameters and false-alarm behavior.
+
+This study asks: \emph{Do two-sided CUSUM and EWMA charts detect persistent mean shifts faster than a conventional two-sided three-sigma Shewhart chart when all methods are calibrated to comparable in-control performance?} The study makes three contributions:
+\begin{itemize}
+\item It compares the three charts at similar in-control ARL across five persistent mean shifts, with 100,000 replications and confidence intervals.
+\item It checks the CUSUM implementation against published ARL benchmarks for independent normal observations.
+\item It measures how EWMA smoothing and CUSUM reference settings change detection performance at a $0.5\sigma$ shift.
+\end{itemize}
+The study uses a statistical simulation and does not use measurements from a real syringe factory.
+
+\section{Related Work and Standards}
+Shewhart established the control-chart approach for separating routine variation from assignable causes \cite{shewhart}. Page introduced continuous inspection schemes based on cumulative sums \cite{page}. Roberts described geometric moving-average control-chart tests, which underpin EWMA monitoring \cite{roberts}. Lucas and Saccucci analyzed EWMA properties and enhancements, including average-run-length behavior and sensitivity to small mean shifts \cite{lucas}.
+
+de Vargas \emph{et al.} compared CUSUM and EWMA on simulated production series and showed that performance depends on shift magnitude and chart settings \cite{vargas}. Kim \emph{et al.} report published CUSUM average-run-length benchmarks for independent normal observations, which we use to check our implementation \cite{kim2007}. Yang and Makis studied Shewhart, CUSUM, and EWMA charts applied to autocorrelated process residuals, showing that dependence can alter relative performance \cite{yang}.
+
+ISO 13485:2016 specifies quality-management-system requirements for medical-device organizations \cite{iso13485}. The ISO 7870 family addresses control charts, including general guidance, Shewhart charts, CUSUM charts, and EWMA charts for the process mean \cite{iso78701,iso78702,iso78704,iso78706}. This simulation does not establish regulatory compliance or validate a production process.
+
+\section{System Model and Methods}
+\subsection{Representative manufacturing variable}
+A simplified syringe-barrel dimensional measurement is the motivating biomedical variable. Because no factory data or approved engineering tolerance was supplied, the model uses standardized units rather than claiming a physical diameter in millimeters. Let $Z_t=(X_t-\mu_0)/\sigma$. Under stable operation, $Z_t$ is independent standard normal; after a persistent shift $\delta$, $Z_t\sim N(\delta,1)$:
+\begin{equation}
+Z_t\sim N(0,1)\ \text{in control};\quad Z_t\sim N(\delta,1)\ \text{after a shift}.
+\end{equation}
+Positive shifts $\delta\in\{0.25,0.50,1.00,2.00,3.00\}$ were tested. A two-sided chart is used, making negative-shift performance symmetric under this model.
+
+\subsection{Shewhart individuals chart}
+The baseline signals when $|Z_t|>3$. For independent standard-normal observations, its theoretical in-control ARL is approximately $1/[2(1-\Phi(3))]=370.4$ observations.
+
+\subsection{Two-sided tabular CUSUM}
+The upper and lower statistics are
+\begin{align}
+C_t^+&=\max(0,C_{t-1}^+ + Z_t-k),\\
+C_t^-&=\max(0,C_{t-1}^- - Z_t-k).
+\end{align}
+An alarm occurs if either statistic exceeds $h$. The primary configuration uses $k=0.50$ and $h=4.7783$, calibrated to target ARL$_0\approx370.4$.
+
+\subsection{EWMA chart}
+The EWMA statistic is
+\begin{equation}
+E_t=\lambda Z_t+(1-\lambda)E_{t-1},\quad E_0=0.
+\end{equation}
+The time-varying limits are
+\begin{equation}
+\pm L\sqrt{\frac{\lambda}{2-\lambda}\left[1-(1-\lambda)^{2t}\right]}.
+\end{equation}
+The primary configuration uses $\lambda=0.10$ and calibrated $L=2.7121$.
+
+\subsection{Calibration and metrics}
+CUSUM and EWMA thresholds were calibrated on in-control simulations to target ARL$_0\approx370.4$, then fixed before shift experiments. The main comparison used 100,000 replications per method and condition, maximum run length 10,000, and NumPy PCG64 random generation. No main run was censored. ARL$_0$ is mean run length at $\delta=0$; ARL$_1$ is mean run length from the first shifted observation to the first signal. A 95\% confidence interval for each mean is $\bar{x}\pm1.96s/\sqrt{n}$. The model assumes known $\mu_0$ and $\sigma$.
+
+\section{Experimental Setup}
+The main simulation used seed 20261214 for in-control runs and seed $20261214+1000\delta$ for each shifted condition. Sensitivity analysis separately recalibrated each tested parameter setting to ARL$_0$ near 370.4. EWMA $\lambda$ values were 0.05, 0.10, 0.20, and 0.30; CUSUM $k$ values were 0.25, 0.50, and 0.75. Each sensitivity setting used 50,000 replications and a 5,000-observation maximum run length. A robustness check varied normality to independent Student-$t$ observations with five degrees of freedom, scaled to unit variance. It used 50,000 replications for $\delta=0$ and $0.5$, retained normal-calibrated thresholds, and used a 10,000-observation maximum run length. This test measures how heavier tails affect false alarms and detection delay at the chosen limits.
+
+\section{Results}
+\subsection{Check against a published CUSUM benchmark}
+To check the implementation, we compared our two-sided CUSUM results with the independent-normal benchmark reported by Kim \emph{et al.} for $k=0.50$ and $h=4.77$ \cite{kim2007}. Their table is based on one million experiments. Our threshold is $h=4.7783$, calibrated to the same nominal in-control ARL. Table~\ref{tab:benchmark} shows close agreement across the tested shifts. This is a check of the chart implementation under the assumed model; it does not validate the model against a biomedical factory.
+\begin{table}[ht]
+\caption{CUSUM results compared with a published independent-normal benchmark}
+\label{tab:benchmark}
+\centering
+\begin{tabular}{crrr}
+\toprule
+Shift & Published ARL & This study ARL & Difference (\%)\\
+\midrule
+$0\sigma$ & 368.76 & 372.53 & +1.02\\
+$0.25\sigma$ & 121.20 & 121.60 & +0.33\\
+$0.5\sigma$ & 35.22 & 35.29 & +0.20\\
+$1\sigma$ & 9.92 & 9.92 & $-0.03$\\
+$2\sigma$ & 3.86 & 3.86 & $-0.04$\\
+$3\sigma$ & 2.48 & 2.49 & +0.37\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The Shewhart baseline also has a closed-form ARL under independent normal
+observations: $1/[1-\Phi(3-\delta)+\Phi(-3-\delta)]$. At shifts of
+$0.25\sigma$ and $3\sigma$, this gives 281.15 and 2.00 observations,
+respectively; the simulated estimates (281.63$\pm$1.73 and 2.00$\pm$0.01)
+agree within their Monte Carlo confidence intervals.
+
+\subsection{In-control calibration}
+\begin{table}[ht]
+\caption{In-control calibration results}
+\centering
+\begin{tabular}{lrr}
+\toprule
+Chart & ARL$_0$ & 95\% CI half-width\\
+\midrule
+Shewhart & 370.15 & 2.29\\
+CUSUM & 372.53 & 2.27\\
+EWMA & 368.00 & 2.30\\
+\bottomrule
+\end{tabular}
+\end{table}
+Estimated ARL$_0$ values are close to the target of 370.4.
+Matching the in-control ARL makes the comparison more informative than simply
+using each chart's default limits: the methods are compared at similar
+long-run false-alarm behavior under the simulated model. An ARL$_0$ near 370
+does not mean that an alarm occurs regularly every 370 observations. It is a
+long-run average, so actual intervals between false alarms vary. The narrow
+confidence intervals reflect Monte Carlo precision for these settings; they
+do not measure uncertainty about whether the simulation represents a factory.
+
+\subsection{Detection after a mean shift}
+\begin{table*}[ht]
+\caption{Out-of-control ARL$_1$ (mean $\pm$ 95\% confidence-interval half-width)}
+\centering
+\begin{tabular}{crrr}
+\toprule
+Shift & Shewhart & CUSUM & EWMA\\
+\midrule
+$0.25\sigma$ & $281.63\pm1.73$ & $121.60\pm0.71$ & $85.83\pm0.50$\\
+$0.50\sigma$ & $154.50\pm0.96$ & $35.29\pm0.18$ & $25.67\pm0.13$\\
+$1.00\sigma$ & $43.69\pm0.27$ & $9.92\pm0.03$ & $7.61\pm0.03$\\
+$2.00\sigma$ & $6.30\pm0.04$ & $3.86\pm0.01$ & $2.51\pm0.01$\\
+$3.00\sigma$ & $2.00\pm0.01$ & $2.49\pm0.00$ & $1.45\pm0.00$\\
+\bottomrule
+\end{tabular}
+\end{table*}
+At $0.25\sigma$, EWMA detected the shift in 85.83 observations on average, versus 121.60 for CUSUM and 281.63 for Shewhart. At $0.50\sigma$, ARLs were 25.67, 35.29, and 154.50. Relative to Shewhart, EWMA reduced mean detection run length by 69.5\% at $0.25\sigma$ and 83.4\% at $0.50\sigma$; CUSUM reduced it by 56.8\% and 77.2\%.
+
+At $1\sigma$, EWMA and CUSUM achieved ARLs of 7.61 and 9.92, versus 43.69 for Shewhart. At $2\sigma$, ARLs were 2.51, 3.86, and 6.30. At $3\sigma$, EWMA remained fastest (1.45), while the selected CUSUM (2.49) was slower than Shewhart (2.00). Thus, a CUSUM tuned for small shifts need not dominate for large abrupt shifts.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{arl_comparison.png}
+\caption{Out-of-control ARL versus mean shift; lower values indicate faster detection.}
+\end{figure}
+
+\subsection{Sensitivity analysis}
+\begin{table}[ht]
+\caption{Sensitivity results at a $0.5\sigma$ shift}
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Setting & Threshold & ARL$_0$ & ARL$_1$\\
+\midrule
+EWMA $\lambda=.05$ & 2.5233 & 372.67 & 21.51\\
+EWMA $\lambda=.10$ & 2.7142 & 368.25 & 25.67\\
+EWMA $\lambda=.20$ & 2.8665 & 375.66 & 34.96\\
+EWMA $\lambda=.30$ & 2.9268 & 368.99 & 45.37\\
+CUSUM $k=.25$ & 8.0105 & 368.39 & 28.85\\
+CUSUM $k=.50$ & 4.7793 & 373.75 & 35.54\\
+CUSUM $k=.75$ & 3.3374 & 365.19 & 49.99\\
+\bottomrule
+\end{tabular}
+\end{table}
+For EWMA, $\lambda=0.05$ gave the lowest ARL at $0.5\sigma$ (21.51), compared with 25.67 at $\lambda=0.10$, 34.96 at $\lambda=0.20$, and 45.37 at $\lambda=0.30$. For CUSUM, $k=0.25$ gave ARL 28.85, compared with 35.54 at $k=0.50$ and 49.99 at $k=0.75$. Parameter selection materially affects sensitivity.
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{sensitivity.png}
+\caption{Parameter sensitivity at a $0.5\sigma$ shift, with thresholds recalibrated to similar ARL$_0$.}
+\end{figure}
+
+\subsection{Sensitivity to non-normal observations}
+Table~\ref{tab:t5} tests the normality assumption while keeping the primary
+normal-calibrated thresholds fixed. Under standardized $t_5$ observations,
+the in-control ARL falls from about 370 under the normal model to 85.12 for
+Shewhart, 236.61 for CUSUM, and 281.50 for EWMA. Thus, heavy tails increase
+false-alarm frequency at the same limits, especially for Shewhart. At a
+$0.5\sigma$ shift, EWMA remains fastest, but these ARL$_1$ values must be
+read together with the changed ARL$_0$; they are not an equal-false-alarm
+comparison. This test shows why distributional assumptions matter before
+transferring simulated limits to production.
+\begin{table}[!t]
+\caption{Normal-calibrated limits under standardized Student-$t_5$ data}
+\label{tab:t5}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrr}
+\toprule
+Chart & ARL$_0$ (95\% CI half-width) & ARL$_1$ at $0.5\sigma$ (95\% CI half-width)\\
+\midrule
+Shewhart & $85.12\pm0.74$ & $67.91\pm0.59$\\
+CUSUM & $236.61\pm2.04$ & $37.36\pm0.27$\\
+EWMA & $281.50\pm2.53$ & $26.91\pm0.19$\\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\section{Discussion}
+The results support memory-based charts for small persistent mean shifts in the modeled process. EWMA was fastest at every tested shift under the primary settings, while CUSUM outperformed Shewhart through $2\sigma$. Accumulated evidence can identify a sustained displacement before an individual observation crosses a three-sigma limit.
+
+This pattern follows from how the charts use observations. Shewhart evaluates
+each new value on its own, so it can react quickly when one observation is
+extreme, but several modest deviations may pass without a signal. CUSUM adds
+evidence over time, and EWMA carries a weighted history in which recent values
+count more than older ones. When a small shift persists, these accumulated
+signals can move toward their limits even if individual measurements remain
+inside the Shewhart limits. The improvement is therefore most useful when
+drift is sustained and measurements arrive often enough for the chart to
+observe it.
+
+The sensitivity experiment also shows why a chart setting should reflect the
+shift size that matters in practice. At the tested $0.5\sigma$ shift, the
+smaller EWMA smoothing value and smaller CUSUM reference value produced lower
+ARL$_1$ after each setting was recalibrated to a similar ARL$_0$. A smaller
+EWMA smoothing value retains more history, while the CUSUM reference value
+changes how much deviation is accumulated. These settings are not universally
+best: a configuration selected for modest drift may respond differently to a
+large abrupt change, as the primary $3\sigma$ CUSUM result illustrates. The
+reported sensitivity values apply only to the tested settings and model.
+
+The $3\sigma$ result illustrates that the charts can complement one another: a combined Shewhart--CUSUM or Shewhart--EWMA scheme might cover different shift patterns, but its performance would need a separate experiment.
+
+For a biomedical production team, the practical choice would start with the
+quality characteristic and the consequence of a missed shift. If early warning
+of gradual drift is the priority, the simulated results make EWMA or CUSUM
+reasonable candidates for further evaluation. If fast response to a single
+extreme value is important, a Shewhart chart can remain useful, alone or in a
+combined scheme. This study did not test a combined scheme or select a chart
+for a real production line. Before use, a team would need to choose a sampling
+plan, confirm that the measurement system is adequate, estimate stable
+baseline parameters, and examine distributional assumptions and
+autocorrelation. It would also need to decide how operators respond to an
+alarm and account for the cost of unnecessary investigations. A chart signal
+is a prompt to investigate under a documented quality procedure; by itself it
+does not show that a device is defective or safe. The simulation is not a
+conformity assessment.
+
+Although implementation was outside this study, a practical evaluation could
+proceed in stages. First, define the dimensional characteristic and its
+engineering target, and check that the measurement method is repeatable
+enough for the intended shift size. Next, collect baseline observations under
+stable operating conditions and estimate the process center and variation;
+this replaces the known parameters assumed in our simulation. Then select a
+sampling frequency and chart settings based on the shifts the team needs to
+detect, and verify the in-control false-alarm behavior using the observed
+baseline distribution. During monitoring, use a written response plan to
+check the measurement system, machine setup, materials, and other plausible
+causes when a signal occurs, and document any product evaluation according
+to the organization's quality procedures. Control limits should be reviewed
+after a documented process change and sufficient new stable data, rather
+than adjusted simply to make an alarm disappear. This staged evaluation would
+test whether the simulated advantage carries over to a real process without
+treating the present results as factory evidence.
+
+\section{Limitations and Future Work}
+The study assumes independent normal observations and known target mean and standard deviation. It excludes real factory measurements, measurement error, autocorrelation, non-normal tails, subgroup sampling, process-variance shifts, and parameter-estimation uncertainty. The syringe-barrel example is a motivating application only; no physical tolerance or factory specification is asserted. Confidence intervals quantify Monte Carlo uncertainty under the assumed model, not model-to-factory uncertainty. Future work should validate the model against anonymized production data, investigate autocorrelation and non-normal measurements, estimate parameters from Phase I data, and evaluate combined charts and economic consequences.
+
+\section{Conclusion}
+Under the simulated independent-normal process and approximately matched in-control ARL, EWMA provided the shortest detection run length across the tested $0.25\sigma$--$3\sigma$ shifts. CUSUM substantially improved detection over Shewhart for shifts up to $2\sigma$, but the selected small-shift CUSUM was slower than Shewhart at $3\sigma$. Thus, CUSUM and EWMA can detect small persistent shifts faster than Shewhart at comparable in-control performance, but their relative advantage depends on shift magnitude and chart tuning. Real manufacturing data are required before operational adoption.
+
+\section*{Author Contributions}
+Mohamed Ahmed El-Tantawy: research question, motivation, and literature review. Kareem Magdy Sabry Mohamed: main experiment execution and sensitivity analysis. Ahmed Ramzy El-Shazly: implementation of the Shewhart, CUSUM, and EWMA charts. Ahmed Mohamed Abdel-Latif: simulation design, assumptions, and data generation. Youssef Hazem Mohamed Abdel-Wahab: statistical analysis, visualization, and manuscript preparation.
+
+\section*{AI Usage Statement}
+Codex assisted with code review, reproduction of simulation results, manuscript consistency checks, and language editing. The research team is responsible for verifying all results and references and for the final manuscript.
+
+% Balance the final two-column page so the contribution statement and references
+% do not leave most of the page empty.
+\balance
+\begin{thebibliography}{12}
+\bibitem{shewhart} W. A. Shewhart, \emph{Economic Control of Quality of Manufactured Product}. New York, NY, USA: D. Van Nostrand, 1931.
+\bibitem{nist} NIST/SEMATECH, ``Process or Product Monitoring and Control,'' \emph{e-Handbook of Statistical Methods}. [Online]. Available: \url{https://www.itl.nist.gov/div898/handbook/pmc/pmc.htm}
+\bibitem{page} E. S. Page, ``Continuous inspection schemes,'' \emph{Biometrika}, vol. 41, nos. 1--2, pp. 100--115, 1954, doi: 10.1093/biomet/41.1-2.100.
+\bibitem{roberts} S. W. Roberts, ``Control chart tests based on geometric moving averages,'' \emph{Technometrics}, vol. 1, no. 3, pp. 239--250, 1959, doi: 10.1080/00401706.1959.10489860.
+\bibitem{lucas} J. M. Lucas and M. S. Saccucci, ``Exponentially weighted moving average control schemes: Properties and enhancements,'' \emph{Technometrics}, vol. 32, no. 1, pp. 1--12, 1990, doi: 10.1080/00401706.1990.10484583.
+\bibitem{vargas} V. C. C. de Vargas, L. F. D. Lopes, and A. M. Souza, ``Comparative study of the performance of the CuSum and EWMA control charts,'' \emph{Computers \& Industrial Engineering}, vol. 46, no. 4, pp. 707--724, 2004, doi: 10.1016/j.cie.2004.05.025.
+\bibitem{yang} J. Yang and V. Makis, ``On the performance of classical control charts applied to process residuals,'' \emph{Computers \& Industrial Engineering}, vol. 33, nos. 1--2, pp. 121--124, 1997, doi: 10.1016/S0360-8352(97)00055-7.
+\bibitem{kim2007} S.-H. Kim, C. Alexopoulos, K.-L. Tsui, and J. R. Wilson, ``A distribution-free tabular CUSUM chart for autocorrelated data,'' \emph{IIE Transactions}, vol. 39, no. 3, pp. 317--330, 2007, doi: 10.1080/07408170600743946.
+\bibitem{iso13485} ISO 13485:2016, \emph{Medical devices--Quality management systems--Requirements for regulatory purposes}, ISO, 2016.
+\bibitem{iso78701} ISO 7870-1:2019, \emph{Control charts--Part 1: General guidelines}, ISO, 2019.
+\bibitem{iso78702} ISO 7870-2:2023, \emph{Control charts--Part 2: Shewhart control charts}, ISO, 2023.
+\bibitem{iso78704} ISO 7870-4:2021, \emph{Control charts--Part 4: Cumulative sum charts}, ISO, 2021.
+\bibitem{iso78706} ISO 7870-6:2024, \emph{Control charts--Part 6: EWMA control charts for the process mean}, ISO, 2024.
+\end{thebibliography}
+\end{document}
+

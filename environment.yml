@@ -1,0 +1,8 @@
+name: spc-biomedical
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12.6
+  - numpy=1.26.4
+  - pandas=2.2.2
+  - matplotlib=3.9.0

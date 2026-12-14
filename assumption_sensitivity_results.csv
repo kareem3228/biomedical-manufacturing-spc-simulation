@@ -1,0 +1,7 @@
+Distribution,Method,Shift_sigma,ARL,CI95_halfwidth,N,Thresholds
+standardized_t5,Shewhart,0.0,85.11894,0.7447086665424089,50000,normal-calibrated; unchanged
+standardized_t5,CUSUM,0.0,236.6071,2.036957073259303,50000,normal-calibrated; unchanged
+standardized_t5,EWMA,0.0,281.49588,2.5327904083004564,50000,normal-calibrated; unchanged
+standardized_t5,Shewhart,0.5,67.90688,0.5917096888968053,50000,normal-calibrated; unchanged
+standardized_t5,CUSUM,0.5,37.35842,0.2695110046974573,50000,normal-calibrated; unchanged
+standardized_t5,EWMA,0.5,26.90686,0.19122779428149803,50000,normal-calibrated; unchanged
