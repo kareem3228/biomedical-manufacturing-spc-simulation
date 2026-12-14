@@ -267,6 +267,9 @@ The study assumes independent normal observations and known target mean and stan
 \section{Conclusion}
 Under the simulated independent-normal process and approximately matched in-control ARL, EWMA provided the shortest detection run length across the tested $0.25\sigma$--$3\sigma$ shifts. CUSUM substantially improved detection over Shewhart for shifts up to $2\sigma$, but the selected small-shift CUSUM was slower than Shewhart at $3\sigma$. Thus, CUSUM and EWMA can detect small persistent shifts faster than Shewhart at comparable in-control performance, but their relative advantage depends on shift magnitude and chart tuning. Real manufacturing data are required before operational adoption.
 
+\section*{Code Availability}
+Code and files to reproduce the reported results are publicly available at \url{https://github.com/kareem3228/biomedical-manufacturing-spc-simulation}.
+
 \section*{Author Contributions}
 Mohamed Ahmed El-Tantawy: research question, motivation, and literature review. Kareem Magdy Sabry Mohamed: main experiment execution and sensitivity analysis. Ahmed Ramzy El-Shazly: implementation of the Shewhart, CUSUM, and EWMA charts. Ahmed Mohamed Abdel-Latif: simulation design, assumptions, and data generation. Youssef Hazem Mohamed Abdel-Wahab: statistical analysis, visualization, and manuscript preparation.
 
